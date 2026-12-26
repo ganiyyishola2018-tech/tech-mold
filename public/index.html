@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" style="--bg:#1b0f0a">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Mold</title>
+<meta name="claude:search" content="Landing page for Tech Mold, a brand, web and mobile design studio. It opens on a scroll-driven 3D film: a sphere of keycaps over a red desert breaks apart and spells TECH WE MOLD, then TECHMOLD. Below are seven projects, four services shown as large keycaps, a studio note and a short project brief that opens in WhatsApp or email. Studio site, design portfolio, agency landing page.">
+<meta name="description" content="Tech Mold: brand, web and mobile design by Ganiyy Nafiu. Great design should feel simple.">
+<meta name="theme-color" content="#1b0f0a">
+<link rel="icon" type="image/png" href="./logo.png">
+<link rel="stylesheet" href="./assets/film.css">
+<link rel="stylesheet" href="./assets/page.css">
+<script type="module" src="./assets/film.js"></script>
+</head>
+<body>
+<a class="skip" id="skip" href="#work">Skip to work ↓</a>
+
+<!-- The hero: the keycap film mounts here -->
+<div id="root"></div>
+
+<header class="bar" id="bar" inert>
+  <a class="brand" href="#work" aria-label="Tech Mold"><img src="./logo.png" alt="" width="336" height="268">TECH MOLD</a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#services">Services</a><a href="#studio">Studio</a></nav>
+  <a class="key green" href="#start"><span>Start a project</span></a>
+</header>
+
+<div class="page" id="page">
+<section class="work" id="work">
+  <div class="col">
+    <div class="intro"><h2>Selected work</h2><p>Brands, landing pages and mobile apps. Open any project to see the full case on Behance.</p></div>
+    <div class="plates" id="colA"></div>
+  </div>
+  <div class="col" id="colB"></div>
+</section>
+
+<section class="services" id="services">
+  <h2>What would you like designed?</h2>
+  <p>Press a key to start a brief with it.</p>
+  <div class="board">
+    <a class="key cap" href="#start" data-kind="k-brand"><span><b>B</b><strong>Brand identity</strong><em>Logo, color, type and usage rules, as a small system you can apply on your own.</em></span></a>
+    <a class="key cap" href="#start" data-kind="k-site"><span><b>W</b><strong>Website design</strong><em>Responsive sites for founders and small teams, ready for developers.</em></span></a>
+    <a class="key cap green" href="#start" data-kind="k-app"><span><b>M</b><strong>Mobile app UI/UX</strong><em>User flows, wireframes and interfaces for apps that explain themselves.</em></span></a>
+    <a class="key cap" href="#start" data-kind="k-logo"><span><b>L</b><strong>Logo design</strong><em>One clear mark, with light and dark versions.</em></span></a>
+  </div>
+</section>
+
+<section class="studio" id="studio">
+  <p class="say">I'm a UI/UX and graphic designer focused on building clean, intuitive brands and interfaces that solve real problems.</p>
+  <p class="who">Ganiyy Nafiu, Tech Mold. I've designed brands and websites as a freelancer and as Brand and Website Designer at Studio Duo.</p>
+  <ol>
+    <li><h3>Shape</h3><p>We agree what it must do, who it is for and what can wait.</p></li>
+    <li><h3>Cast</h3><p>It gets made in working pieces, so you can try it long before it is finished.</p></li>
+    <li><h3>Set</h3><p>It is tested, polished and handed over in good order.</p></li>
+  </ol>
+</section>
+
+<section class="start" id="start">
+  <div><h2>Start a project</h2><p>Tell me what you're making, who it's for and when you need it. I'll reply with next steps.</p></div>
+  <form id="brief">
+    <fieldset>
+      <legend>What do you need?</legend>
+      <div class="picks">
+        <label class="key"><input type="radio" name="kind" id="k-brand" value="a brand identity"><span>Brand identity</span></label>
+        <label class="key"><input type="radio" name="kind" id="k-site" value="a website" checked><span>Website</span></label>
+        <label class="key"><input type="radio" name="kind" id="k-app" value="a mobile app"><span>Mobile app</span></label>
+        <label class="key"><input type="radio" name="kind" id="k-logo" value="a logo"><span>Logo</span></label>
+      </div>
+    </fieldset>
+    <label for="idea">About the project</label>
+    <textarea id="idea" rows="5" maxlength="900" placeholder="What it is, who it's for and when you need it"></textarea>
+    <div class="send">
+      <a class="key green" id="wa" href="https://wa.me/2347082353807" target="_blank" rel="noopener"><span>Continue on WhatsApp</span></a>
+      <a class="line" id="mail" href="mailto:ganiyyishola2018@gmail.com">Send by email instead</a>
+    </div>
+    <p class="fine">Your message opens ready to send. WhatsApp <span>+234 708 235 3807</span>, email <span>ganiyyishola2018@gmail.com</span></p>
+  </form>
+</section>
+
+<footer>
+  <div class="word" id="word" aria-hidden="true"></div>
+  <p><span>© 2026 Tech Mold. Simplifying tech.</span><a class="line" href="https://www.behance.net/Tech-mold" target="_blank" rel="noopener">Behance</a><a class="line" href="#root" id="replay">Watch the opening again ↑</a></p>
+</footer>
+</div>
+
+<script type="module" src="./assets/page.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
