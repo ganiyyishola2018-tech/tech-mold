@@ -3,21 +3,51 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Work ---------- */
 {
+  /* id, name, kind, about, Behance case (if there is one). Each id has video/<id>.mp4, video/small/<id>.mp4 and img/<id>.webp. */
   const work = [
-    ['kova', 'KOVA', 'Brand identity', 'A fintech brand identity, followed from the logo reveal to cards and the mobile app.', '254981705/KOVA-Fintech-Brand-Identity', 1],
-    ['finova', 'Finova', 'Mobile app', 'A fintech app for checking balances, managing cards and sending money.', '251156521/Finova-Fintech-Mobile-App-UIUX-Design', 0],
-    ['ola', 'OLA Street X', 'Landing page', 'A landing page that takes visitors from the watch to its features to checkout.', '248364913/OLA-STREET-X-Premium-Wearable-Landing-Page', 0],
-    ['deobank', 'Deobank', 'Landing page', 'A landing page that explains decentralized banking, from sending money to opening an account.', '247796347/Mold-Deobank-Landing-Page-Design', 0],
-    ['fitness', 'Fitness App', 'Mobile app', 'A fitness app to pick a workout, train with a timer and track your week.', '248517593/Tech-Mold-Fitness-App', 0],
-    ['barbers', 'Mold Barbers', 'Logo design', 'A logo built on a grid, set as a wordmark and shown on a card and a barber pole.', '255605237/MOLD-BARBERS-Logo-Design-Case-Study', 1],
-    ['techmold', 'Tech Mold', 'Brand identity', 'The identity for this studio: logo build, four logo versions, color and type.', '255223565/Tech-Mold-Brand-Identity-Visual-System', 0],
+    ['kova', 'KOVA', 'Brand identity', 'A fintech brand identity, followed from the logo reveal to cards and the mobile app.', '254981705/KOVA-Fintech-Brand-Identity'],
+    ['homii', 'HOMII', 'Landing page', 'A roofing company page where the house builds itself, from the foundation to the last roof tile.'],
+    ['moldpay', 'Mold-Pay', 'Landing page', 'A digital wallet page that shows balances, tap to pay and transfers as you scroll.'],
+    ['finova', 'Finova', 'Mobile app', 'A fintech app for checking balances, managing cards and sending money.', '251156521/Finova-Fintech-Mobile-App-UIUX-Design'],
+    ['ola', 'OLA Street X', 'Landing page', 'A landing page that takes visitors from the watch to its features to checkout.', '248364913/OLA-STREET-X-Premium-Wearable-Landing-Page'],
+    ['deobank', 'Deobank', 'Landing page', 'A landing page that explains decentralized banking, from sending money to opening an account.', '247796347/Mold-Deobank-Landing-Page-Design'],
+    ['fitness', 'Fitness App', 'Mobile app', 'A fitness app to pick a workout, train with a timer and track your week.', '248517593/Tech-Mold-Fitness-App'],
+    ['barbers', 'Mold Barbers', 'Logo design', 'A logo built on a grid, set as a wordmark and shown on a card and a barber pole.', '255605237/MOLD-BARBERS-Logo-Design-Case-Study'],
+    ['techmold', 'Tech Mold', 'Brand identity', 'The identity for this studio: logo build, four logo versions, color and type.', '255223565/Tech-Mold-Brand-Identity-Visual-System'],
   ];
-  const img = (id, n) => `<img src="./img/${id}-${n}.webp" width="1160" height="800" alt="" loading="lazy">`;
-  const plate = ([id, name, kind, about, href, first]) =>
-    `<a class="plate" href="https://www.behance.net/gallery/${href}" target="_blank" rel="noopener"><span class="shot">${img(id, first)}${img(id, 1 - first)}</span><span class="cap2"><b>${name}</b><i>${kind}</i></span><small>${about}</small></a>`;
-  /* Four on the right, three under the title on the left, so both columns end together. */
-  $('colB').innerHTML = [0, 2, 4, 6].map((i) => plate(work[i])).join('');
-  $('colA').innerHTML = [1, 3, 5].map((i) => plate(work[i])).join('');
+  const plate = ([id, name, kind, about, href]) => {
+    const inner = `<span class="shot"><img src="./img/${id}.webp" width="1160" height="800" alt="" loading="lazy"><video data-id="${id}" width="1160" height="800" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></span><span class="cap2"><b>${name}</b><i>${kind}</i></span><small>${about}</small>`;
+    return href
+      ? `<a class="plate" href="https://www.behance.net/gallery/${href}" target="_blank" rel="noopener">${inner}</a>`
+      : `<div class="plate">${inner}</div>`;
+  };
+  /* Five on the right, four under the title on the left, so both columns end together. */
+  $('colB').innerHTML = [0, 2, 4, 6, 8].map((i) => plate(work[i])).join('');
+  $('colA').innerHTML = [1, 3, 5, 7].map((i) => plate(work[i])).join('');
+
+  /* Videos: load just before they are needed, play only while in view. The picture stays underneath
+     until the first frame is ready, and is all you see if the browser refuses to play. */
+  const videos = [...document.querySelectorAll('.shot video')], seen = new Set(), button = $('motion');
+  const small = Math.min(innerWidth, screen.width) * Math.min(devicePixelRatio || 1, 2) < 1300 || innerWidth <= 760;
+  let on = !still;
+  const load = (v) => { if (!v.src) { v.muted = true; v.src = `./video/${small ? 'small/' : ''}${v.dataset.id}.mp4`; } };
+  const sync = (v) => {
+    if (on && seen.has(v) && !document.hidden) { load(v); v.play().catch(() => {}); } else v.pause();
+  };
+  const label = () => { button.textContent = on ? 'Pause the videos' : 'Play the videos'; };
+  videos.forEach((v) => v.addEventListener('playing', () => v.toggleAttribute('data-on', true), { once: true }));
+  const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && on) { e.target.preload = 'auto'; load(e.target); } }), { rootMargin: '400px 0px' });
+  const view = new IntersectionObserver((es) => es.forEach((e) => { seen[e.isIntersecting ? 'add' : 'delete'](e.target); sync(e.target); }), { threshold: 0.2 });
+  /* Until the film has taken its eight screens, this section sits near the top of the page. Wait for it,
+     so no video competes with the opening. Without WebGL there is no film, so start at once. */
+  const start = () => videos.forEach((v) => { near.observe(v); view.observe(v); });
+  const webgl = !!document.createElement('canvas').getContext('webgl2');
+  const from = Date.now();
+  const wait = () => (!webgl || $('page').offsetTop > innerHeight * 2 || Date.now() - from > 15000 ? start() : setTimeout(wait, 300));
+  wait();
+  document.addEventListener('visibilitychange', () => videos.forEach(sync));
+  button.addEventListener('click', () => { on = !on; label(); videos.forEach(sync); });
+  label();
 }
 
 /* ---------- Film and bar: pause the 3D and give the pointer back once the film has passed ---------- */

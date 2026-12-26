@@ -38,12 +38,13 @@ body{overflow-x:clip}
 .col,.plates{display:grid;gap:clamp(36px,3.6vw,60px)}
 .intro{display:grid;align-content:space-between;gap:36px;min-height:clamp(260px,25vw,430px)}
 .intro p{max-width:30ch;font-size:clamp(18px,1.5vw,22px);line-height:1.4;color:var(--sand)}
+.intro .line{justify-self:start;margin-top:20px;padding:10px 0;border:0;background:none;color:var(--cream);font:inherit;cursor:pointer}
 .plate{display:block}
 .shot{position:relative;display:block;overflow:hidden;border-radius:clamp(16px,1.8vw,28px);aspect-ratio:29/20;background:#000}
-.shot img{position:absolute;inset:0;height:100%!important;object-fit:cover;transition:opacity .6s,transform 1.1s cubic-bezier(.2,.8,.2,1)}
-.shot img+img{opacity:0}
-.plate:is(:hover,:focus-visible) img{transform:scale(1.035)}
-.plate:is(:hover,:focus-visible) img+img{opacity:1}
+.shot :is(img,video){position:absolute;inset:0;height:100%!important;object-fit:cover;transition:opacity .6s,transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.shot video{width:100%;opacity:0}
+.shot video[data-on]{opacity:1}
+.plate:is(:hover,:focus-visible) :is(img,video){transform:scale(1.035)}
 .cap2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 20px;margin-top:16px}
 .cap2 b{font:300 clamp(28px,2.5vw,40px)/1.1 var(--font-display);letter-spacing:-.04em}
 .cap2 i{font-style:normal;color:var(--gold)}
