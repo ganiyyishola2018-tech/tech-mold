@@ -18,5 +18,5 @@
 .closing h2 { max-width: none; font-size: var(--title); }
 .closing em { display: inline-block; }
 .closing p { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 40px; }
-footer { display: flex; justify-content: space-between; align-items: center; padding: 14px var(--edge); border-top: 1px solid var(--line); font-size: 14px; }
+footer { display: flex; justify-content: space-between; align-items: center; padding: 14px var(--edge) calc(14px + var(--badge)); border-top: 1px solid var(--line); font-size: 14px; }
 @media (max-width: 860px) { .rows li, .steps { grid-template-columns: minmax(0, 1fr); } .mold { width: 168px; } }
