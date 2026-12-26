@@ -81,3 +81,29 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   addEventListener('keydown', typed(true));
   addEventListener('keyup', typed(false));
 }
+
+/* ---------- Phones: if the film still runs slowly, draw it a little less sharply ---------- */
+if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 820) {
+  const steps = [1, 0.8].filter((d) => d < devicePixelRatio);
+  let used = Math.min(devicePixelRatio, 1.25), before = 0, frames = 0, sum = 0, last = 0;
+  const watch = (now) => {
+    const gap = now - last;
+    last = now;
+    const playing = window.techMoldSharpness && !document.querySelector('[data-loading]') && scrollY < $('page').offsetTop - innerHeight;
+    if (!playing || gap > 1500) { frames = -8; sum = 0; }
+    else if (++frames > 0) sum += gap;
+    if (frames >= 60 || (frames > 5 && sum > 2500)) {
+      const pace = sum / frames;
+      /* Fewer pixels did not help, so the phone is limiting its own frame rate: go back to the sharper picture. */
+      if (before && pace > before * 0.9) return window.techMoldSharpness(used);
+      if (pace < 24 || !steps.length) return;
+      if (before) used = steps.used;
+      before = pace;
+      steps.used = steps.shift();
+      window.techMoldSharpness(steps.used);
+      frames = -8; sum = 0;
+    }
+    requestAnimationFrame(watch);
+  };
+  requestAnimationFrame(watch);
+}
