@@ -1,0 +1,1 @@
+{"name":"kb","private":true,"type":"module","dependencies":{"@types/three":"0.186.0","esbuild":"0.28.2","gsap":"3.15.0","n8ao":"2.0.1","postprocessing":"6.39.5","three":"0.186.1","typescript":"7.1.2"}}

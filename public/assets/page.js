@@ -52,6 +52,22 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   label();
 }
 
+/* ---------- The keyboard: a second 3D scene. Fetched about two screens before it is reached, and never while the opening loads ---------- */
+{
+  const section = $('keyboard'), from = Date.now();
+  const off = () => section.toggleAttribute('data-off', true);
+  if (!document.createElement('canvas').getContext('webgl2')) off();
+  else {
+    const near = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      import('./keyboard.js').then((m) => m.start(section)).catch((e) => { console.warn('Keyboard scene unavailable:', e); off(); });
+    }, { rootMargin: '200% 0px' });
+    const wait = () => ($('page').offsetTop > innerHeight * 2 || Date.now() - from > 15000 ? near.observe(section) : setTimeout(wait, 300));
+    wait();
+  }
+}
+
 /* ---------- Film and bar: pause the 3D and give the pointer back once the film has passed ---------- */
 {
   const film = () => $('page').offsetTop - innerHeight;
@@ -122,7 +138,7 @@ if (!still) {
     const list = el.textContent.trim().split(/\s+/);
     el.innerHTML = list.map((w, i) => `<span class="${cls}" style="--i:${i}"><span>${w}</span></span>`).join(' ');
   };
-  all('h2').forEach((h) => { words(h, 'w'); h.classList.add('mv'); });
+  all('h2:not(.kb h2)').forEach((h) => { words(h, 'w'); h.classList.add('mv'); });
   /* Everything else rises, one after the other within its group. */
   const group = (q, step = 90, from = 0) => all(q).forEach((el, i) => { el.classList.add('mv', 'up'); el.style.setProperty('--d', `${from + i * step}ms`); });
   group('.intro p, .intro .acts', 120, 200);
