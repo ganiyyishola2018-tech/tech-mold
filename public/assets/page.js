@@ -52,21 +52,29 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   label();
 }
 
-/* ---------- The keyboard: a second 3D scene. Fetched about two screens before it is reached, and never while the opening loads ---------- */
+/* ---------- The keyboard and the lines: two more 3D scenes. Each is fetched about two screens before it is reached, and never while the opening loads ---------- */
 {
-  const section = $('inside'), from = Date.now();
-  const off = () => section.toggleAttribute('data-off', true);
-  if (!document.createElement('canvas').getContext('webgl2')) off();
-  else {
+  const from = Date.now(), webgl = document.createElement('canvas').getContext('webgl2');
+  for (const [id, file] of [['inside', './keyboard.js'], ['lines', './lines.js']]) {
+    const section = $(id), off = () => section.toggleAttribute('data-off', true);
+    if (!webgl) { off(); continue; }
     const near = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       near.disconnect();
-      import('./keyboard.js').then((m) => m.start(section)).catch((e) => { console.warn('Keyboard scene unavailable:', e); off(); });
+      import(file).then((m) => m.start(section)).catch((e) => { console.warn('3D scene unavailable:', e); off(); });
     }, { rootMargin: '200% 0px' });
     const wait = () => ($('page').offsetTop > innerHeight * 2 || Date.now() - from > 15000 ? near.observe(section) : setTimeout(wait, 300));
     wait();
   }
 }
+
+/* ---------- Early access: writes the message, never sends it ---------- */
+$('join').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const text = `Hi Ganiyy, I'd like early access to new Tech Mold work. My email is ${$('join-email').value.trim()}.`;
+  open('https://wa.me/2347082353807?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  $('join-note').textContent = 'WhatsApp is open. Send the message to finish.';
+});
 
 /* ---------- Film and bar: pause the 3D and give the pointer back once the film has passed ---------- */
 {
@@ -138,7 +146,7 @@ if (!still) {
     const list = el.textContent.trim().split(/\s+/);
     el.innerHTML = list.map((w, i) => `<span class="${cls}" style="--i:${i}"><span>${w}</span></span>`).join(' ');
   };
-  all('h2:not(.kb h2)').forEach((h) => { words(h, 'w'); h.classList.add('mv'); });
+  all('h2:not(.kb h2, .ln h2)').forEach((h) => { words(h, 'w'); h.classList.add('mv'); });
   /* Everything else rises, one after the other within its group. */
   const group = (q, step = 90, from = 0) => all(q).forEach((el, i) => { el.classList.add('mv', 'up'); el.style.setProperty('--d', `${from + i * step}ms`); });
   group('.intro p, .intro .acts', 120, 200);
