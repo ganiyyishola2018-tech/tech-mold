@@ -5,15 +5,16 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 {
   /* id, name, kind, about, Behance case (if there is one). Each id has video/<id>.mp4, video/small/<id>.mp4 and img/<id>.webp. */
   const work = [
-    ['kova', 'KOVA', 'Brand identity', 'A fintech brand identity, followed from the logo reveal to cards and the mobile app.', '254981705/KOVA-Fintech-Brand-Identity'],
+    ['atelier', 'Tech Atelier', 'Website', 'A fashion house site with a lookbook, a look at how pieces are made and fittings booked online.'],
+    ['ride', 'Tech Ride', 'Landing page', 'An electric bike page that changes color with each of its three models.'],
     ['homii', 'HOMII', 'Landing page', 'A roofing company page where the house builds itself, from the foundation to the last roof tile.'],
+    ['fitness', 'Fitness App', 'Mobile app', 'A fitness app with workouts that follow your mood and energy.', '248517593/Tech-Mold-Fitness-App'],
+    ['solar', 'Solar Tech', 'Landing page', 'A solar energy page that leads with the panels, the products and the savings.'],
+    ['green', 'Vig Green', 'Mobile app', 'The first screens of an app where plant lovers meet.'],
     ['moldpay', 'Mold-Pay', 'Landing page', 'A digital wallet page that shows balances, tap to pay and transfers as you scroll.'],
-    ['finova', 'Finova', 'Mobile app', 'A fintech app for checking balances, managing cards and sending money.', '251156521/Finova-Fintech-Mobile-App-UIUX-Design'],
-    ['ola', 'OLA Street X', 'Landing page', 'A landing page that takes visitors from the watch to its features to checkout.', '248364913/OLA-STREET-X-Premium-Wearable-Landing-Page'],
-    ['deobank', 'Deobank', 'Landing page', 'A landing page that explains decentralized banking, from sending money to opening an account.', '247796347/Mold-Deobank-Landing-Page-Design'],
-    ['fitness', 'Fitness App', 'Mobile app', 'A fitness app to pick a workout, train with a timer and track your week.', '248517593/Tech-Mold-Fitness-App'],
-    ['barbers', 'Mold Barbers', 'Logo design', 'A logo built on a grid, set as a wordmark and shown on a card and a barber pole.', '255605237/MOLD-BARBERS-Logo-Design-Case-Study'],
-    ['techmold', 'Tech Mold', 'Brand identity', 'The identity for this studio: logo build, four logo versions, color and type.', '255223565/Tech-Mold-Brand-Identity-Visual-System'],
+    ['camera', 'Mold Store', 'Mobile app', 'A camera shop app that puts one product on each screen.'],
+    ['film', 'Tech Film', 'Landing page', 'A launch page for video software, opened by a row of round film previews.'],
+    ['identra', 'IDENTRA', 'Mobile app', 'An app to register what you own, prove it is yours, and check a used phone before you pay for it.'],
   ];
   const plate = ([id, name, kind, about, href]) => {
     const inner = `<span class="shot"><img src="./img/${id}.webp" width="1160" height="800" alt="" loading="lazy"><video data-id="${id}" width="1160" height="800" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></span><span class="cap2"><b>${name}</b><i>${kind}</i></span><small>${about}</small>`;
@@ -21,9 +22,10 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       ? `<a class="plate" href="https://www.behance.net/gallery/${href}" target="_blank" rel="noopener">${inner}</a>`
       : `<div class="plate">${inner}</div>`;
   };
-  /* Five on the right, four under the title on the left, so both columns end together. */
+  /* Five on the right, four under the title on the left, so both columns end together. The last one takes the full width. */
   $('colB').innerHTML = [0, 2, 4, 6, 8].map((i) => plate(work[i])).join('');
   $('colA').innerHTML = [1, 3, 5, 7].map((i) => plate(work[i])).join('');
+  $('wide').innerHTML = plate(work[9]).replaceAll('width="1160"', 'width="1600"');
 
   /* Videos: load just before they are needed, play only while in view. The picture stays underneath
      until the first frame is ready, and is all you see if the browser refuses to play. */
@@ -96,7 +98,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   write();
 }
 
-/* ---------- TECHMOLD keys: press them, or type the letters ---------- */
+/* ---------- TECHMOLD keys: press them, or type the letters. They also type themselves when they come into view ---------- */
 {
   const word = $('word');
   word.innerHTML = [...'TECHMOLD'].map((c) => `<span class="key green" data-c="${c}"><span>${c}</span></span>`).join('');
@@ -110,6 +112,59 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   };
   addEventListener('keydown', typed(true));
   addEventListener('keyup', typed(false));
+}
+
+/* ---------- Motion: every section moves in as it is reached. Skipped when the visitor asks for less motion ---------- */
+if (!still) {
+  const page = $('page'), all = (q) => [...page.querySelectorAll(q)];
+  /* Headings: each word rises from behind its own line. */
+  const words = (el, cls) => {
+    const list = el.textContent.trim().split(/\s+/);
+    el.innerHTML = list.map((w, i) => `<span class="${cls}" style="--i:${i}"><span>${w}</span></span>`).join(' ');
+  };
+  all('h2').forEach((h) => { words(h, 'w'); h.classList.add('mv'); });
+  /* Everything else rises, one after the other within its group. */
+  const group = (q, step = 90, from = 0) => all(q).forEach((el, i) => { el.classList.add('mv', 'up'); el.style.setProperty('--d', `${from + i * step}ms`); });
+  group('.intro p, .intro .acts', 120, 200);
+  all('.plate').forEach((el) => el.classList.add('mv', 'card'));
+  group('.services > p', 0, 200);
+  group('.board .key', 110);
+  group('.who');
+  group('.studio li', 140);
+  group('.start > div > p', 0, 200);
+  group('.picks .key', 80, 100);
+  group('#brief > label, #idea, .send, .fine', 90, 100);
+  group('footer p');
+
+  const tap = (el, after) => setTimeout(() => { el.toggleAttribute('data-down', true); setTimeout(() => el.toggleAttribute('data-down', false), 170); }, after);
+  const enter = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    enter.unobserve(e.target);
+    e.target.classList.add('in');
+    /* A service key lands, then gets pressed once. */
+    if (e.target.matches('.board .key')) tap(e.target, 780 + parseFloat(e.target.style.getPropertyValue('--d')));
+  }), { threshold: 0.12 });
+  all('.mv').forEach((el) => enter.observe(el));
+
+  /* The name types itself each time it comes back into view. */
+  new IntersectionObserver((es) => { if (es[0].isIntersecting) [...$('word').children].forEach((k, i) => tap(k, 250 + i * 130)); }, { threshold: 0.5 }).observe($('word'));
+
+  /* The studio statement lights up word by word with the scroll. */
+  const say = page.querySelector('.say');
+  words(say, 'lit');
+  const lit = [...say.children];
+  let queued = false;
+  const light = () => {
+    queued = false;
+    const r = say.getBoundingClientRect();
+    if (r.bottom < -200 || r.top > innerHeight + 200) return;
+    const p = (innerHeight * 0.88 - r.top) / (r.height + innerHeight * 0.3);
+    lit.forEach((w, i) => { w.style.opacity = Math.min(1, Math.max(0.28, (p * (lit.length + 4) - i) / 4)); });
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(light); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  light();
 }
 
 /* ---------- Phones: if the film still runs slowly, draw it a little less sharply ---------- */
