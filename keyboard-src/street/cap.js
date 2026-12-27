@@ -1,0 +1,7 @@
+const {chromium}=require('playwright'),fs=require('fs');const [W,H,dir,...ts]=process.argv.slice(2);
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:400,height:300}});
+p.on('pageerror',e=>console.log('ERR',e.message.slice(0,500)));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,700)));
+await p.goto(`http://127.0.0.1:8210/st/street.html?w=${W}&h=${H}`);await p.waitForFunction('window.ok',null,{timeout:40000});if(process.env.I)console.log(JSON.stringify(await p.evaluate('info')));fs.mkdirSync(dir,{recursive:true});
+if(process.env.HIT)for(const h of process.env.HIT.split(';'))console.log(h,JSON.stringify(await p.evaluate(a=>hit(...a),h.split(',').map(Number))));if(process.env.I)console.log('left out',await p.evaluate('window.left||0'));let list=ts.map(Number);const seq=process.env.SEQ;if(seq){const [a,z,q]=seq.split(':').map(Number);list=[];for(let i=a;i<z;i+=q||1)list.push(i)}
+const t0=Date.now();let n=0;for(const x of list){const f=seq?`${dir}/${String(x).padStart(4,'0')}.jpg`:`${dir}/t${x}.jpg`;if(seq&&fs.existsSync(f))continue;const d=await p.evaluate(t=>frame(t),seq?x/30:x);fs.writeFileSync(f+'.p',Buffer.from(d.split(',')[1],'base64'));fs.renameSync(f+'.p',f);n++}
+console.log(dir,n,'frames',((Date.now()-t0)/n|0)+'ms each');await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,400));process.exit(1)})

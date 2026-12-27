@@ -228,6 +228,13 @@ body{overflow-x:clip}
 .studio li p{max-width:32ch;margin-top:16px}
 
 /* Start */
+/* The street: its edges melt into the page */
+.street{padding:clamp(90px,10vw,170px) 0 0;overflow:hidden}
+.street .intro{grid-template-columns:1.5fr 1fr;align-items:end;min-height:0;padding:0 var(--pad) clamp(20px,3vw,48px)}
+.street .acts{align-items:center}.street .key{border:0;padding:4px 7px 13px;font:inherit;cursor:pointer}
+.street video{display:block;width:min(100%,(100svh - 64px)*16/9);aspect-ratio:16/9;margin:0 auto;background:var(--umber);-webkit-mask:linear-gradient(#0000,#000 9%,#000 91%,#0000),linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(#0000,#000 9%,#000 91%,#0000) intersect,linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000)}
+.street video.upright{width:min(100%,(100svh - 64px)*9/16);aspect-ratio:9/16}
+@media (max-width:760px){.street .intro{grid-template-columns:minmax(0,1fr);gap:20px}}
 .start{display:grid;grid-template-columns:1fr 1fr;gap:48px clamp(32px,6vw,110px);padding:clamp(90px,10vw,170px) var(--pad) clamp(70px,8vw,130px)}
 .start>div>p{max-width:32ch;margin-top:28px;font-size:clamp(18px,1.5vw,22px);line-height:1.4;color:var(--sand)}
 form{display:grid;gap:16px}

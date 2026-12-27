@@ -88,6 +88,34 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 }
 
+/* ---------- The street film: fetched one screen before it is reached, plays only while on screen, silent until asked ---------- */
+{
+  const section = $('street'), film = section.querySelector('video'), play = section.querySelector('[data-play]'), sound = section.querySelector('[data-sound]');
+  const upright = matchMedia('(max-aspect-ratio: 4/5)');
+  let wanted = !still, seen = false;
+  const label = () => { play.firstElementChild.textContent = wanted ? 'Pause the film' : 'Play the film'; };
+  const run = () => { if (wanted && seen && !document.hidden) film.play().catch((e) => { if (e.name === 'NotAllowedError') { wanted = false; label(); } }); else film.pause(); };
+  const pick = () => {
+    const at = film.currentTime, name = upright.matches ? 'street-tall' : 'street';
+    film.classList.toggle('upright', upright.matches);
+    film.poster = `./img/${name}.webp`; film.src = `./video/${name}.mp4`;
+    if (at) film.addEventListener('loadedmetadata', () => { film.currentTime = at; }, { once: true });
+    run();
+  };
+  film.classList.toggle('upright', upright.matches);
+  label();
+  const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); pick(); upright.addEventListener('change', pick); } }, { rootMargin: '100% 0px' });
+  near.observe(film);
+  new IntersectionObserver((es) => { seen = es.at(-1).isIntersecting; run(); }, { threshold: 0.2 }).observe(film);
+  document.addEventListener('visibilitychange', run);
+  play.addEventListener('click', () => { wanted = !wanted; label(); run(); });
+  sound.addEventListener('click', () => {
+    film.muted = !film.muted;
+    sound.textContent = film.muted ? 'Turn the street sound on' : 'Turn the street sound off';
+    if (!film.muted && !wanted) { wanted = true; label(); run(); }
+  });
+}
+
 /* ---------- Early access: writes the message, never sends it ---------- */
 $('join').addEventListener('submit', (e) => {
   e.preventDefault();
