@@ -2,7 +2,7 @@
    designer. Scrolling brings the camera from high above the head down to the figure's side, inside the rings.
    The figure is baked by figure.mjs; its breathing and glances are made here. */
 import * as T from 'three';
-import moments from './moments.json';
+import moments from '../src/moments.json';
 
 const N = 36, PER = 9, TAU = Math.PI * 2, ARC = 0.42, TALL = 0.29, STAND = 6.4, AZ = 0.74;
 const LAID = [3.6, 4.86, 6.56, 8.86], SPEED = [0.05, -0.042, 0.036, -0.047];
@@ -38,10 +38,10 @@ async function figure(url) {
 
 export async function start(section, work) {
   const view = section.querySelector('.rgview'), canvas = view.querySelector('canvas'), card = view.querySelector('.rgcard'), box = section.querySelector('dialog');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches, lite = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 820;
+  const still = false, lite = false, wake = () => {}, pausing = () => {};
   if (still) section.classList.add('calm');
   const about = Object.fromEntries(work.map((w) => [w[0], w]));
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'default' });
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'default' });
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.1;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
   const load = new T.TextureLoader();
@@ -130,7 +130,7 @@ export async function start(section, work) {
       float r=q.y+v*cos(uTilt)-aState.z*.12*sin(uTilt),y=q.z+v*sin(uTilt)+aState.z*.12*cos(uTilt)-(1.-aState.x)*2.2;
       vUv=position.xy+.5;vS=aState;vPic=aSlot.z;gl_Position=projectionMatrix*viewMatrix*vec4(sin(a)*r,y,-cos(a)*r,1.);}`,
     fragmentShader: `uniform sampler2D uMap;varying vec2 vUv;varying vec3 vS;varying float vPic;
-      void main(){vec2 p=(vUv-.5)*vec2(1.448,1.),b=vec2(.724,.5)-.05;float d=length(max(abs(p)-b,0.))-.05,e=max(fwidth(d),.0004),a=(1.-smoothstep(-e,e,d))*vS.x;if(a<.02)discard;
+      void main(){vec2 p=(vUv-.5)*vec2(1.448,1.),b=vec2(.724,.5)-.05;float d=length(max(abs(p)-b,0.))-.05,e=max(fwidth(d),.0004),a=(1.-smoothstep(-e,e,d))*vS.x*smoothstep(1.,2.6,1./gl_FragCoord.w);if(a<.02)discard;
       vec2 t=clamp(vUv,.004,.996),n=vec2(floor(vPic+.5)),c=vec2(mod(n.x,6.),5.-floor((n.x+.5)/6.));vec3 k=texture2D(uMap,(c+t)/6.).rgb;
       k=mix(k,vec3(1.,.86,.66),smoothstep(-.012-e,-.006,d)*(.22+.6*vS.z));if(!gl_FrontFacing)k=k*.16+.03;
       gl_FragColor=vec4(mix(vec3(.075,.043,.03),k,vS.y),a);}` }));
@@ -150,12 +150,12 @@ export async function start(section, work) {
   const where = () => { const r = section.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - H)); };
   function pose() {
     const s = ease(0.1, 0.8, p), k = Math.tan((camera.fov * Math.PI) / 360), asp = W / H;
-    const high = tall ? (asp > 0.6 ? 12 : 10.35) / (k * asp) : Math.max(8.3 / k, 10.6 / (k * asp)), near = tall ? 4.9 : 4.1;
+    const high = tall ? (asp > 0.6 ? 12 : 10.35) / (k * asp) : Math.max(8.3 / k, 10.6 / (k * asp)), near = tall ? 6 : 4.3;
     const el = mix(Math.PI / 2, 0.13, Math.pow(s, 1.6)) + lean.y * 0.05 * s, az = AZ * ease(0.1, 0.7, p) + lean.x * mix(0.03, 0.12, s), d = Math.exp(mix(Math.log(high), Math.log(near), s));
     aim.set(0, mix(0.6, tall ? 1.15 : 1.22, s), 0);
     eye.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(d).add(aim);
     camera.position.copy(eye); camera.up.set(-Math.sin(az) * Math.sin(el), Math.cos(el), -Math.cos(az) * Math.sin(el)); camera.lookAt(aim);
-    camera.updateProjectionMatrix(); camera.projectionMatrix.elements[8] = tall ? 0 : -0.36 * s; camera.projectionMatrix.elements[9] = tall ? mix(W / H > 0.6 ? -0.2 : -0.14, -0.34, s) : 0; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); camera.updateMatrixWorld();
+    camera.updateProjectionMatrix(); camera.projectionMatrix.elements[8] = tall ? 0 : -0.2 * s; camera.projectionMatrix.elements[9] = tall ? mix(-0.02, -0.04, s) : 0; camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); camera.updateMatrixWorld();
     down.value = ease(0.25, 0.85, p); wave.value = 1 - 0.7 * s;
     const st = ease(0.36, 0.8, p); tilt.value = (st * Math.PI) / 2;
     ring.value.forEach((q, i) => q.set(ang[i], mix(LAID[i], STAND, st), mix(0.55, 0.62 + i * 1.98, st), 0));
@@ -164,7 +164,7 @@ export async function start(section, work) {
   function resize() {
     W = view.clientWidth; H = view.clientHeight; if (!W || !H) return;
     tall = W < H * 0.95; camera.aspect = W / H;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, lite ? 1.3 : 1.6) * sharp); renderer.setSize(W, H, false); dust.material.uniforms.uPx.value = canvas.height * 1.4; wake();
+    renderer.setPixelRatio(devicePixelRatio); renderer.setSize(W, H, false); dust.material.uniforms.uPx.value = canvas.height * 1.4; wake();
   }
 
   /* ---------- Which screen is under the pointer ---------- */
@@ -215,19 +215,18 @@ export async function start(section, work) {
   let now = 0;
   const small = lite || innerWidth <= 760;
   function fill(i) {
-    now = (i + N) % N; const [id, t, line] = moments[now], w = about[id], wide = Math.max(22, Math.floor(q('text').clientWidth / (parseFloat(getComputedStyle(q('text')).fontSize) * 0.5))), c = now % 6, r = Math.floor(now / 6);
+    now = (i + N) % N; const [id, t, line] = moments[now], w = about[id], wide = Math.max(22, Math.floor(q('text').clientWidth / (parseFloat(getComputedStyle(q('text')).fontSize) * 0.56))), c = now % 6, r = Math.floor(now / 6);
     q('no').textContent = `${two(now)} of ${N}`; q('kind').textContent = w[2];
     q('title').innerHTML = w[1].split(' ').map((x, k) => `<span class="wd" style="--i:${k}"><span>${x}</span></span>`).join(' ');
     q('text').innerHTML = [line + '.', ...w[3].match(new RegExp(`.{1,${wide}}(\\s|$)`, 'g'))].map((x, k) => `<span style="--i:${k}">${x}</span>`).join('');
     const link = q('link'); link.hidden = !w[4]; if (w[4]) link.href = `https://www.behance.net/gallery/${w[4]}`;
     poster.style.backgroundImage = `url(./rings/atlas${lite ? '-small' : ''}.webp)`; poster.style.backgroundPosition = `${c * 20}% ${r * 20}%`;
-    film.removeAttribute('data-on'); film.pause(); film.src = `./video/${small ? 'small/' : ''}${id}.mp4#t=${t}`; pausing(still); if (!still) film.play().catch(() => pausing(true));
     box.removeAttribute('data-in'); void box.offsetWidth; box.toggleAttribute('data-in', true);
   }
-  const pausing = (yes) => { q('pause').textContent = yes ? 'Play' : 'Pause'; };
+
   film.addEventListener('playing', () => film.toggleAttribute('data-on', true));
   function open(i) { over(-1); box.showModal(); fill(i); }
-  box.addEventListener('close', () => { film.pause(); film.removeAttribute('src'); film.load(); wake(); });
+  
   box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
   box.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { fill(now + (e.key === 'ArrowRight' ? 1 : -1)); e.preventDefault(); } e.stopPropagation(); });
   q('next').addEventListener('click', () => fill(now + 1)); q('prev').addEventListener('click', () => fill(now - 1)); q('close').addEventListener('click', () => box.close());
@@ -239,17 +238,16 @@ export async function start(section, work) {
   const top = section.querySelector('[data-top]'), end = section.querySelector('[data-end]');
   const fade = (el, o) => { el.style.opacity = o.toFixed(3); el.style.visibility = o > 0.01 ? 'visible' : 'hidden'; };
   function draw(t) {
-    const dt = Math.min(0.06, (t - last) / 1000 || 0.016); last = t; clock += dt; time.value = clock;
+    const dt = 1 / 30; clock += dt; time.value = clock;
     if (born < 0) born = still ? -9 : clock;
-    if (!still) p += (where() - p) * (1 - Math.exp(-dt * 6));
-    if (Math.abs(where() - p) < 0.0002 && !still) p = where();
+    p = api.p;
     lean.x += (lean.tx - lean.x) * (1 - Math.exp(-dt * 3)); lean.y += (lean.ty - lean.y) * (1 - Math.exp(-dt * 3));
-    const age = clock - born, spin = still ? 0 : 2.4 * Math.exp(-age * 1.15);
+    const age = clock - born, spin = still ? 0 : 2.6 * Math.exp(-age * 0.95);
     slow += ((hover >= 0 ? 0.06 : 1) - slow) * (1 - Math.exp(-dt * 5));
     for (let k = 0; k < 4; k++) { if (held && held.i >= 0 && (held.i & 3) === k) continue; vel[k] *= Math.exp(-dt * 1.5); ang[k] += ((still ? 0 : SPEED[k] * slow) + Math.sign(SPEED[k]) * spin + vel[k]) * dt; }
     pose();
     for (let i = 0; i < N; i++) {
-      show[i] = still ? 1 : ease(0, 1, (age - 0.1 - (i & 3) * 0.22 - (i >> 2) * 0.07) / 1.1);
+      show[i] = still ? 1 : ease(0, 1, (age - 0.1 - (i & 3) * 0.3 - (i >> 2) * 0.1) / 1.4);
       light[i] += ((hover < 0 || hover === i ? 1 : 0.28) - light[i]) * (1 - Math.exp(-dt * 8)); rise[i] += ((hover === i ? 1 : 0) - rise[i]) * (1 - Math.exp(-dt * 9));
       state.setXYZ(i, show[i], light[i] * mix(0.86, 1, down.value), rise[i]);
     }
@@ -261,21 +259,49 @@ export async function start(section, work) {
       look.y += (look.ty - look.y) * (1 - Math.exp(-dt * 2.6)); look.x += (look.tx - look.x) * (1 - Math.exp(-dt * 2.6));
     }
     head.rotation.set(look.x + Math.sin(clock * 0.5) * 0.012, look.y, look.y * -0.06);
-    fade(top, still ? 0 : 1 - ease(0.05, 0.2, p)); fade(end, still ? 1 : ease(0.76, 0.9, p));
-    if (+(canvas.dataset.frames || 0) % 20 === 0) renderer.shadowMap.needsUpdate = true;
-    renderer.render(scene, camera); canvas.dataset.frames = +(canvas.dataset.frames || 0) + 1; canvas.dataset.p = p.toFixed(3);
-    drag = dt > 0.028 && dt < 0.06 ? drag + dt : Math.max(0, drag - dt * 0.5); if (drag > 1.4 && sharp > 0.65) { sharp -= 0.15; drag = 0; resize(); }
+    fade(top, still ? 0 : 1 - ease(0.05, 0.2, p)); 
+    if (+(canvas.dataset.frames || 0) >= 0) renderer.shadowMap.needsUpdate = true;
+    if (!api.render) return; renderer.render(scene, camera); canvas.dataset.frames = +(canvas.dataset.frames || 0) + 1; canvas.dataset.p = p.toFixed(3);
   }
-  const loop = (t) => { raf = requestAnimationFrame(loop); if (!box.open) draw(t); };
-  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-  /* Only while on screen. With reduced motion: a still scene, redrawn when it is touched. */
-  let once = 0;
-  function wake() { if (still) { if (seen && !once) once = requestAnimationFrame((t) => { once = 0; draw(t); if (vel.some((v) => Math.abs(v) > 0.02) || light.some((l) => l > 0.29 && l < 0.99) || held) wake(); }); } }
-  const visible = () => { if (still) return seen && wake(); if (seen && !document.hidden) { if (!raf) { last = performance.now(); if (born < 0) p = where(); raf = requestAnimationFrame(loop); } } else stop(); };
-  if (still) { look.x = 0.1; look.y = 0.25; }
-  resize(); pose(); await renderer.compileAsync(scene, camera); renderer.shadowMap.needsUpdate = true;
-  new ResizeObserver(resize).observe(view);
-  new IntersectionObserver((es) => { seen = es.at(-1).isIntersecting; visible(); }, { threshold: 0.01 }).observe(view);
-  document.addEventListener('visibilitychange', visible);
-  view.toggleAttribute('data-ready', true);
+  resize(); pose(); await renderer.compileAsync(scene, camera); view.toggleAttribute('data-ready', true);
+  const api = { p: 0, render: false, draw, pick, over, open, fill, box, card, ang, vel, now: () => now, spot: (i) => { spot(i, 0, 0, pt); return [((pt.x + 1) / 2) * W, ((1 - pt.y) / 2) * H, pt.z, pick(pt.x, pt.y) === i]; }, pickAt: (x, y) => pick((x / W) * 2 - 1, 1 - (y / H) * 2), hold: (i) => { held = i < 0 ? null : { i }; },
+    turn(i, dx) { const k = i & 3; spot(i, 0, 0, pt); const ax = pt.x; ang[k] += 0.02; ring.value[k].x = ang[k]; spot(i, 0, 0, pt); ang[k] -= 0.02; ring.value[k].x = ang[k]; const m = ((pt.x - ax) * W) / 0.04, a = dx / m; ang[k] += a; return a; } };
+  return api;
 }
+
+/* ---------- The film: what the cursor does, and when ---------- */
+const work = window.WORK, api = await start(document.getElementById('rings'), work), $ = (q) => document.querySelector(q), W = innerWidth, H = innerHeight, tall = W < H;
+const cur = $('#cur'), flat = $('#flat'), all = $('#all'), shot = document.createElement('img'), COUNT = { atelier: 307, camera: 135, film: 158, fitness: 135, green: 219, homii: 174, identra: 180, moldpay: 195, ride: 136, solar: 165 };
+$('.rgshot video').replaceWith(shot); shot.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+flat.innerHTML = '<h3>All works</h3><div>' + moments.map((m, i) => `<i style="background-position:${(i % 6) * 20}% ${Math.floor(i / 6) * 20}%"></i>`).join('') + '</div>'; const tiles = [...flat.querySelectorAll('i')];
+const seen = new WeakMap(); let T0 = 0, at = [W * 0.86, H * 0.9], from = at, opened = -9, closed = -9, goal = null, drag = -1, sp = 0, shown = '';
+const top2 = () => { cur.hidePopover(); cur.showPopover(); }; cur.showPopover();
+const best = (x, y, not = -1) => { let b = -1, d = 1e9; for (let i = 0; i < 36; i++) { if (not >= 0 && (moments[i][0] === moments[not][0])) continue; const s = api.spot(i), e = Math.hypot(s[0] - x, s[1] - y); if (s[3] && e < d) { d = e; b = i; } } return b; };
+const mid = (q) => { const r = $(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2 - 3]; };
+const once = {}, go = (n, t) => T0 >= t && !once[n] && (once[n] = true), press = (t) => Math.max(0, 1 - Math.abs(T0 - t) / 0.16);
+/* [start, end, where to]: a move begins from wherever the cursor is */
+const A = tall ? [W * 0.5, H * 0.3] : [W * 0.2, H * 0.62], B = tall ? [W * 0.72, H * 0.2] : [W * 0.62, H * 0.3], Cc = tall ? [W * 0.45, H * 0.3] : [W * 0.34, H * 0.55]; let a = -1, b = -1, c = -1;
+const moves = [[10.1, 11.2, () => api.spot(a).slice(0, 2)], [12.6, 13.1, () => api.spot(b).slice(0, 2)], [13.2, 14, () => [grab[0] - W * (tall ? 0.42 : 0.34), grab[1] + H * 0.02]], [15.5, 16.3, () => api.spot(c).slice(0, 2)], [18, 18.8, () => mid('[data-case=next]')], [23.4, 24.1, () => mid('[data-case=close]')], [24.9, 25.6, () => mid('#all')]]; let grab = at, mv = -1;
+const CL = [16.9, 19.1, 21.4, 24.3, 25.9], GRID = 26, END = 30.6;
+window.LEN = END;
+window.step = async (n, render) => {
+  T0 = n / 30; const t = T0; api.p = ((x) => { x = clamp(x); return x * x * (3 - 2 * x) * 0.6 + x * 0.4; })((t - 4.3) / 5.7); api.render = render && !(api.box.open && t - opened > 0.6 && t < CL[3]) && t < GRID + 1.4;
+  if (go('a', 10.1)) a = best(...A); if (go('b', 12.6)) b = best(...B, a); if (go('c', 15.5)) c = best(...Cc, a);
+  const m = moves.findLastIndex((v) => t >= v[0]); if (m !== mv) { mv = m; from = [...at]; if (m === 2) { grab = [...at]; drag = b; } }
+  if (m >= 0 && !(m === 3 && api.box.open)) { const [t0, t1, to] = moves[m], s = ease(t0, t1, t), g = to(); const nx = [mix(from[0], g[0], s), mix(from[1], g[1], s)]; if (drag >= 0 && m === 2 && t < 13.95) { api.hold(drag); const w = api.turn(drag, nx[0] - at[0]); if (Math.abs(w) > 0.004) sp = w * 30; } at = nx; }
+  if (drag >= 0 && t >= 13.95) { api.hold(-1); api.vel[drag & 3] = sp * 1.2; drag = -1; }
+  const on = clamp((t - 10) / 0.35) * clamp((GRID + 0.3 - t) / 0.3), hv = on > 0.5 && drag < 0 && !api.box.open && t < 24.6 && !(t > 14 && t < 15.4) ? api.pickAt(...at) : -1; api.over(hv);
+  api.card.style.translate = `${clamp(at[0] + 18, 8, W - 290)}px ${clamp(at[1] + 18, 8, H - 130)}px`;
+  if (go('open', CL[0])) { api.open(c); opened = t; top2(); } if (go('n1', CL[1])) { api.fill(api.now() + 1); shown = ''; opened = t; } if (go('n2', CL[2])) { api.fill(api.now() + 1); opened = t; }
+  if (go('close', CL[3])) closed = t; if (closed > 0 && t > closed + 0.4 && api.box.open) api.box.close();
+  if (api.box.open) { const o = clamp((t - CL[0]) / 0.35) * (closed > 0 ? 1 - clamp((t - closed) / 0.35) : 1); api.box.style.setProperty('--o', o); api.box.style.opacity = closed > 0 ? o : 1; const [id, mt] = moments[api.now()], f = Math.floor((mt + t - opened) * 15) % COUNT[id]; shot.src = `/rf/clips/${id}/${String(f + 1).padStart(3, '0')}.jpg`; if (render) await shot.decode(); }
+  const down = drag >= 0 ? 1 : Math.max(...CL.map(press)); cur.style.transform = `translate(${at[0]}px,${at[1]}px) scale(${1 - 0.3 * down})`; cur.style.opacity = on;
+  for (const [q, k] of [['next', 1], ['next', 2], ['close', 3]]) if (k !== 1) $(`[data-case=${q}]`).toggleAttribute('data-down', q === 'next' && (press(CL[1]) > 0.1 || press(CL[2]) > 0.1));
+  all.style.opacity = clamp((t - 9.6) / 0.6) * clamp((GRID + 0.4 - t) / 0.4);
+  /* the same thirty-six, flat */
+  const g = t >= GRID - 0.1; flat.style.display = g ? 'grid' : 'none'; if (g) { flat.style.background = `rgba(27,15,10,${ease(GRID - 0.1, GRID + 1, t)})`; flat.querySelector('h3').style.opacity = ease(GRID + 0.2, GRID + 0.8, t); tiles.forEach((e, i) => { const k = ease(0, 1, (t - GRID - 0.03 * ((i * 7) % 36)) / 0.7); e.style.opacity = k; e.style.transform = `translateY(${(1 - k) * 40}px) scale(${0.9 + 0.1 * k})`; }); }
+  api.draw(0); $('.rgtop h2').style.cssText = `opacity:${ease(1.2, 2.3, t)};transform:translateY(${(1 - ease(1, 2.4, t)) * 24}px)`;
+  $('#veil').style.opacity = ease(END - 0.75, END - 0.05, t);
+  for (const x of document.getAnimations()) { if (!seen.has(x)) { seen.set(x, t); x.pause(); } const d = (t - seen.get(x)) * 1000, e = x.effect.getComputedTiming().endTime; d >= e ? x.finish() : (x.currentTime = d); }
+};
+await document.fonts.load('300 40px "Archivo Variable"').catch(() => 0); await document.fonts.ready; window.ok = true;

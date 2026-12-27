@@ -163,62 +163,6 @@ body{overflow-x:clip}
 .lnskip{position:absolute;right:var(--pad);bottom:3vh}
 .ln.calm{height:auto}.ln.calm .lnview{position:relative}
 
-/* The rings: one pinned screen and a tall section to come down through */
-.rg{position:relative;height:560vh;background:var(--umber)}
-.rg[data-off]{display:none}
-.rgview{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--umber)}
-.rgview canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity .8s;touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.rgview[data-ready] canvas{opacity:1}
-.rgview::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(var(--umber),#1b0f0a00 18%)}
-.rgtop,.rgend{position:absolute;z-index:1;pointer-events:none}
-.rgtop{inset:0;display:grid;place-content:center;justify-items:center;text-align:center}
-.rgtop::before{content:"";position:absolute;left:50%;top:50%;width:min(86vh,60vw);aspect-ratio:1;translate:-50% -50%;z-index:-1;background:radial-gradient(closest-side,#1b0f0ad9 35%,#1b0f0a00)}
-.rgtop h2{font-size:min(clamp(40px,5.4vw,88px),11vh)}
-.rgtop p{position:absolute;inset:auto 0 5vh}
-.rgtop i{display:inline-block;font-style:normal;animation:nudge 1.8s ease-in-out infinite}
-.rgend{left:var(--pad);bottom:9vh;max-width:min(560px,42vw);opacity:0}
-.rgend::before{content:"";position:absolute;inset:-90px -110px;z-index:-1;background:radial-gradient(closest-side,#1b0f0ae6 30%,#1b0f0a00)}
-.rgend h2{font-size:clamp(38px,4.2vw,72px)}
-.rgend p{margin:18px 0 22px;font-size:clamp(18px,1.5vw,22px);color:var(--sand)}
-.rgend div{display:flex;align-items:center;gap:24px;pointer-events:auto}
-.rg button{border:0;font:inherit;cursor:pointer}
-.rg .key{padding:4px 7px 13px}
-.rg button.line,.rgcase a{padding:10px 0;background:none;color:var(--cream)}
-.rgskip{position:absolute;z-index:1;right:var(--pad);bottom:3vh}
-.rgcard{position:absolute;z-index:2;left:0;top:0;width:280px;padding:16px 18px 18px;border-radius:20px;background:#2b1810b8;box-shadow:inset 0 0 0 1px #efe6d638;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;scale:.96;transform-origin:0 0;transition:opacity .25s,scale .35s cubic-bezier(.2,.9,.3,1);pointer-events:none}
-.rgcard[data-on]{opacity:1;scale:1}
-.rgcard i{font-style:normal;font-size:16px;color:var(--gold)}
-.rgcard b{display:block;margin:2px 0 4px;font:300 30px/1.1 var(--font-display);letter-spacing:-.04em}
-.rgcard small{display:block;font-size:16px;line-height:1.35;color:var(--sand)}
-.rgcase{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:24px var(--pad);border:0;background:none;color:#f6ead8;overflow:auto}
-.rgcase[open]{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:24px clamp(24px,3.4vw,56px);align-content:safe center;align-items:center}
-.rgcase::backdrop{background:#1b0f0aeb;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.rgshot{position:relative;width:100%;max-width:calc(80vh*1.45);justify-self:end;aspect-ratio:29/20;overflow:hidden;border-radius:clamp(16px,1.8vw,28px);background:#2b1810 0 0/600% 600%}
-.rgshot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
-.rgshot video[data-on]{opacity:1}
-.rgno{display:flex;gap:16px}.rgno i{font-style:normal;color:var(--gold)}
-.rgcase h3{margin:10px 0 18px;font-size:clamp(44px,5.4vw,92px)}
-.rgcase [hidden]{display:none}
-.rgcase .wd{display:inline-block;overflow:hidden;padding:.06em .05em .14em 0;margin-bottom:-.14em}.rgcase .wd>span{display:inline-block}
-.rgline{font-size:clamp(18px,1.4vw,21px);line-height:1.45;color:var(--sand)}
-.rgline span{display:block}.rgline span:first-child{margin-bottom:8px;color:var(--cream)}
-.rgnav{grid-column:1/-1;display:flex;align-items:center;gap:24px}.rgnav [data-case=prev]{margin-left:auto}.rgnav .key>span{min-width:26px}
-@media (prefers-reduced-motion:no-preference){
-  .rgcase[data-in] .rgshot{animation:rgrise .9s cubic-bezier(.16,1,.3,1) backwards}
-  .rgcase[data-in] .wd>span{animation:rgword .9s cubic-bezier(.16,1,.3,1) calc(.15s + var(--i)*90ms) backwards}
-  .rgcase[data-in] .rgline span{animation:rise .8s cubic-bezier(.16,1,.3,1) calc(.35s + var(--i)*90ms) backwards}
-}
-@keyframes rgrise{from{opacity:0;transform:translateY(60px) scale(.94)}}
-@keyframes rgword{from{translate:0 110%}}
-.rg.calm{height:auto}.rg.calm .rgview{position:relative}
-@media (max-aspect-ratio:19/20){
-  .rg{height:460vh}
-  .rgtop{align-content:end;padding-bottom:15vh}.rgtop::before{display:none}.rgtop p{bottom:9vh}
-  .rgend{right:var(--pad);bottom:11vh;max-width:none}
-  .rgcase[open]{grid-template-columns:minmax(0,1fr);gap:16px}.rgshot{justify-self:stretch;max-width:none}.rgcase h3{margin:6px 0 10px}
-}
-@media (max-height:520px) and (min-aspect-ratio:1/1){.rgend{bottom:14px}.rgend h2{font-size:30px}.rgend p{margin:8px 0;font-size:16px}.rgcase h3{font-size:34px;margin:4px 0}.rgcase{padding-block:10px}.rgcase[open]{gap:6px 24px}.rgshot{max-width:calc(62vh*1.45)}.rgline{font-size:16px}}
-
 /* Studio */
 .studio{padding:clamp(90px,10vw,170px) var(--pad);background:var(--clay);color:#fff3e4}
 .say{max-width:25ch;font-size:clamp(36px,6.7vw,112px);line-height:1.04;text-wrap:pretty}
@@ -228,10 +172,10 @@ body{overflow-x:clip}
 .studio li p{max-width:32ch;margin-top:16px}
 
 /* Start */
-/* The street: its edges melt into the page */
-.street{padding:clamp(90px,10vw,170px) 0 0;overflow:hidden}
+/* The two films, rings and street: their edges melt into the page */
+.street{padding:clamp(90px,10vw,170px) 0 0;overflow:hidden;background:var(--umber)}
 .street .intro{grid-template-columns:1.5fr 1fr;align-items:end;min-height:0;padding:0 var(--pad) clamp(20px,3vw,48px)}
-.street .acts{align-items:center}.street .key{border:0;padding:4px 7px 13px;font:inherit;cursor:pointer}
+.street .acts{align-items:center}.street .line{border:0;background:none;color:var(--cream);font:inherit;cursor:pointer}.street .key{border:0;padding:4px 7px 13px;font:inherit;cursor:pointer}
 .street video{display:block;width:min(100%,(100svh - 64px)*16/9);aspect-ratio:16/9;margin:0 auto;background:var(--umber);-webkit-mask:linear-gradient(#0000,#000 9%,#000 91%,#0000),linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(#0000,#000 9%,#000 91%,#0000) intersect,linear-gradient(90deg,#0000,#000 5%,#000 95%,#0000)}
 .street video.upright{width:min(100%,(100svh - 64px)*9/16);aspect-ratio:9/16}
 @media (max-width:760px){.street .intro{grid-template-columns:minmax(0,1fr);gap:20px}}

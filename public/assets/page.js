@@ -72,31 +72,31 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 }
 
-/* ---------- The keyboard, the lines and the rings: three more 3D scenes. Each is fetched about two screens before it is reached, and never while the opening loads ---------- */
+/* ---------- The keyboard and the lines: two more 3D scenes. Each is fetched about two screens before it is reached, and never while the opening loads ---------- */
 {
   const from = Date.now(), webgl = document.createElement('canvas').getContext('webgl2');
-  for (const [id, file] of [['inside', './keyboard.js'], ['lines', './lines.js'], ['rings', './rings.js']]) {
+  for (const [id, file] of [['inside', './keyboard.js'], ['lines', './lines.js']]) {
     const section = $(id), off = () => section.toggleAttribute('data-off', true);
     if (!webgl) { off(); continue; }
     const near = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       near.disconnect();
-      import(file).then((m) => m.start(section, work)).catch((e) => { console.warn('3D scene unavailable:', e); off(); });
+      import(file).then((m) => m.start(section)).catch((e) => { console.warn('3D scene unavailable:', e); off(); });
     }, { rootMargin: '200% 0px' });
     const wait = () => ($('page').offsetTop > innerHeight * 2 || Date.now() - from > 15000 ? near.observe(section) : setTimeout(wait, 300));
     wait();
   }
 }
 
-/* ---------- The street film: fetched one screen before it is reached, plays only while on screen, silent until asked ---------- */
-{
-  const section = $('street'), film = section.querySelector('video'), play = section.querySelector('[data-play]'), sound = section.querySelector('[data-sound]');
+/* ---------- The two films, rings and street: fetched one screen before they are reached, play only while on screen, silent until asked ---------- */
+for (const section of document.querySelectorAll('[data-film]')) {
+  const film = section.querySelector('video'), play = section.querySelector('[data-play]'), sound = section.querySelector('[data-sound]');
   const upright = matchMedia('(max-aspect-ratio: 4/5)');
   let wanted = !still, seen = false;
   const label = () => { play.firstElementChild.textContent = wanted ? 'Pause the film' : 'Play the film'; };
   const run = () => { if (wanted && seen && !document.hidden) film.play().catch((e) => { if (e.name === 'NotAllowedError') { wanted = false; label(); } }); else film.pause(); };
   const pick = () => {
-    const at = film.currentTime, name = upright.matches ? 'street-tall' : 'street';
+    const at = film.currentTime, name = section.dataset.film + (upright.matches ? '-tall' : '');
     film.classList.toggle('upright', upright.matches);
     film.poster = `./img/${name}.webp`; film.src = `./video/${name}.mp4`;
     if (at) film.addEventListener('loadedmetadata', () => { film.currentTime = at; }, { once: true });
@@ -109,7 +109,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   new IntersectionObserver((es) => { seen = es.at(-1).isIntersecting; run(); }, { threshold: 0.2 }).observe(film);
   document.addEventListener('visibilitychange', run);
   play.addEventListener('click', () => { wanted = !wanted; label(); run(); });
-  sound.addEventListener('click', () => {
+  sound?.addEventListener('click', () => {
     film.muted = !film.muted;
     sound.textContent = film.muted ? 'Turn the street sound on' : 'Turn the street sound off';
     if (!film.muted && !wanted) { wanted = true; label(); run(); }
@@ -194,7 +194,7 @@ if (!still) {
     const list = el.textContent.trim().split(/\s+/);
     el.innerHTML = list.map((w, i) => `<span class="${cls}" style="--i:${i}"><span>${w}</span></span>`).join(' ');
   };
-  all('h2:not(.kb h2, .ln h2, .rg h2)').forEach((h) => { words(h, 'w'); h.classList.add('mv'); });
+  all('h2:not(.kb h2, .ln h2)').forEach((h) => { words(h, 'w'); h.classList.add('mv'); });
   /* Everything else rises, one after the other within its group. */
   const group = (q, step = 90, from = 0) => all(q).forEach((el, i) => { el.classList.add('mv', 'up'); el.style.setProperty('--d', `${from + i * step}ms`); });
   all('.intro').forEach((box) => box.querySelectorAll('p, .acts').forEach((el, i) => { el.classList.add('mv', 'up'); el.style.setProperty('--d', `${200 + i * 120}ms`); }));

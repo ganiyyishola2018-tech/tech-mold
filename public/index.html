@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tech Mold</title>
-<meta name="claude:search" content="Landing page for Tech Mold, a brand, web and mobile design studio. It opens on a scroll-driven 3D film: a sphere of keycaps over a red desert breaks apart and spells TECH WE MOLD, then TECHMOLD. Below is a real-time 3D book on a lamp-lit desk whose pages play ten projects, with a list view, a scroll-driven 3D section that takes a keyboard apart to show what goes into a design, four services shown as large keycaps, a flight through glowing lines that end as an atom beside an early-access sign-up, a scroll-driven 3D scene of a seated designer inside four turning rings of thirty-six project screens, a studio note, a rendered film of a street pole at night whose signs are seven of the projects, and a short project brief that opens in WhatsApp or email. Studio site, design portfolio, agency landing page.">
+<meta name="claude:search" content="Landing page for Tech Mold, a brand, web and mobile design studio. It opens on a scroll-driven 3D film: a sphere of keycaps over a red desert breaks apart and spells TECH WE MOLD, then TECHMOLD. Below is a real-time 3D book on a lamp-lit desk whose pages play ten projects, with a list view, a scroll-driven 3D section that takes a keyboard apart to show what goes into a design, four services shown as large keycaps, a flight through glowing lines that end as an atom beside an early-access sign-up, a rendered film of a seated designer inside four turning rings of thirty-six project screens, a studio note, a rendered film of a street pole at night whose signs are seven of the projects, and a short project brief that opens in WhatsApp or email. Studio site, design portfolio, agency landing page.">
 <meta name="description" content="Tech Mold: brand, web and mobile design by Ganiyy Nafiu. Great design should feel simple.">
 <meta name="theme-color" content="#1b0f0a">
 <link rel="icon" type="image/png" href="./logo.png">
@@ -117,21 +117,11 @@
   </div>
 </section>
 
-<!-- Studio: four rings of screens around a seated designer (assets/rings.js), then the studio note -->
+<!-- Studio: a rendered film of the designer inside four rings of screens, then the studio note -->
 <div id="studio">
-<section class="rg" id="rings" aria-label="The designer among the work">
-  <div class="rgview">
-    <canvas aria-hidden="true"></canvas>
-    <div class="rgtop" data-top><h2>I'm Tech Mold. <br>A designer.</h2><p>Scroll to come down <i>↓</i></p></div>
-    <div class="rgend" data-end><h2>Ten projects, <br>36 moments</h2><p>Spin a ring, or pick a screen to see it move.</p><div><button class="key green" data-look type="button"><span>Look through them</span></button><button class="line" data-all type="button">All works</button></div></div>
-    <a class="line rgskip" href="#about">Skip to about</a>
-    <div class="rgcard" aria-hidden="true"></div>
-  </div>
-  <dialog class="rgcase" aria-label="A moment from a project">
-    <div class="rgshot"><video muted loop playsinline disablepictureinpicture tabindex="-1" aria-hidden="true"></video></div>
-    <div class="rgtext" aria-live="polite"><p class="rgno"><span data-case="no"></span><i data-case="kind"></i></p><h3 data-case="title"></h3><p class="rgline" data-case="text"></p><a class="line" data-case="link" target="_blank" rel="noopener" hidden>See it on Behance</a></div>
-    <div class="rgnav"><button class="line" data-case="close" type="button">Close</button><button class="line" data-case="pause" type="button">Pause</button><button class="key" data-case="prev" type="button" aria-label="Previous"><span>←</span></button><button class="key" data-case="next" type="button" aria-label="Next"><span>→</span></button></div>
-  </dialog>
+<section class="street" id="rings" data-film="rings">
+  <div class="intro"><h2>Ten projects, 36 moments</h2><div><p>From high above down to my seat, with the work turning around me.</p><div class="acts"><button class="key green" data-play type="button"><span>Pause the film</span></button><button class="line" data-all type="button">All works</button></div></div></div>
+  <video muted loop playsinline disablepictureinpicture preload="none" aria-label="A film: four rings of project screens turn around a seated designer, seen from high above. The camera comes down to their side, a ring is spun, three projects open one after another, and all thirty-six screens line up as a flat grid."></video>
 </section>
 <section class="studio" id="about">
   <p class="say">I'm a UI/UX and graphic designer focused on building clean, intuitive brands and interfaces that solve real problems.</p>
@@ -145,7 +135,7 @@
 </div>
 
 <!-- The street: a rendered film of seven works as signs on one pole. Wide for screens, upright for phones -->
-<section class="street" id="street">
+<section class="street" id="street" data-film="street">
   <div class="intro"><h2>Seven works, one street</h2><div><p>Follow the signs down the pole. The last one opens.</p><div class="acts"><button class="key green" data-play type="button"><span>Pause the film</span></button><button class="line" data-sound type="button">Turn the street sound on</button></div></div></div>
   <video muted loop playsinline disablepictureinpicture preload="none" aria-label="A film: a street pole at night, hung with signs. The camera swings past seven Tech Mold projects, opens the last one, HOMII, and scrolls through its pictures."></video>
 </section>
