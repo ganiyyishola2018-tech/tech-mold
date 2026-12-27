@@ -50,6 +50,25 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.addEventListener('visibilitychange', () => videos.forEach(sync));
   button.addEventListener('click', () => { on = !on; label(); videos.forEach(sync); });
   label();
+
+  /* The book: fetched one screen before it is reached, never while the opening loads. Without 3D, the list takes its place. */
+  const section = $('work'), list = (yes) => section.toggleAttribute('data-list', yes);
+  section.querySelectorAll('button[data-list]').forEach((b) => b.addEventListener('click', () => {
+    list(!section.hasAttribute('data-list'));
+    section.scrollIntoView({ behavior: 'instant' });
+    [...section.querySelectorAll('button[data-list]')].find((x) => x.offsetParent)?.focus({ preventScroll: true });
+  }));
+  const plain = () => { list(true); section.toggleAttribute('data-off', true); };
+  if (!webgl) plain();
+  else {
+    const close = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      close.disconnect();
+      import('./book.js').then((m) => m.start(section, work, { still, small })).catch((e) => { console.warn('3D book unavailable:', e); plain(); });
+    }, { rootMargin: '100% 0px' });
+    const hold = () => ($('page').offsetTop > innerHeight * 2 || Date.now() - from > 15000 ? close.observe(section) : setTimeout(hold, 300));
+    hold();
+  }
 }
 
 /* ---------- The keyboard and the lines: two more 3D scenes. Each is fetched about two screens before it is reached, and never while the opening loads ---------- */
@@ -88,7 +107,7 @@ $('join').addEventListener('submit', (e) => {
       past = p;
       if (matchMedia('(pointer: fine)').matches) document.documentElement.classList.toggle('has-cursor', !p);
     }
-    const g = y > end + innerHeight * 0.85;
+    const g = y > end + Math.min(innerHeight * 0.85, innerHeight - 90);
     if (g !== gone) { gone = g; $('bar').toggleAttribute('data-on', g); $('bar').inert = !g; }
     window.techMoldFilm?.(y < end + innerHeight);
   };
@@ -149,7 +168,7 @@ if (!still) {
   all('h2:not(.kb h2, .ln h2)').forEach((h) => { words(h, 'w'); h.classList.add('mv'); });
   /* Everything else rises, one after the other within its group. */
   const group = (q, step = 90, from = 0) => all(q).forEach((el, i) => { el.classList.add('mv', 'up'); el.style.setProperty('--d', `${from + i * step}ms`); });
-  group('.intro p, .intro .acts', 120, 200);
+  all('.intro').forEach((box) => box.querySelectorAll('p, .acts').forEach((el, i) => { el.classList.add('mv', 'up'); el.style.setProperty('--d', `${200 + i * 120}ms`); }));
   all('.plate').forEach((el) => el.classList.add('mv', 'card'));
   group('.services > p', 0, 200);
   group('.board .key', 110);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tech Mold</title>
-<meta name="claude:search" content="Landing page for Tech Mold, a brand, web and mobile design studio. It opens on a scroll-driven 3D film: a sphere of keycaps over a red desert breaks apart and spells TECH WE MOLD, then TECHMOLD. Below are ten projects shown as looping videos, a scroll-driven 3D section that takes a keyboard apart to show what goes into a design, four services shown as large keycaps, a flight through glowing lines that end as an atom beside an early-access sign-up, a studio note and a short project brief that opens in WhatsApp or email. Studio site, design portfolio, agency landing page.">
+<meta name="claude:search" content="Landing page for Tech Mold, a brand, web and mobile design studio. It opens on a scroll-driven 3D film: a sphere of keycaps over a red desert breaks apart and spells TECH WE MOLD, then TECHMOLD. Below is a real-time 3D book on a lamp-lit desk whose pages play ten projects, with a list view, a scroll-driven 3D section that takes a keyboard apart to show what goes into a design, four services shown as large keycaps, a flight through glowing lines that end as an atom beside an early-access sign-up, a studio note and a short project brief that opens in WhatsApp or email. Studio site, design portfolio, agency landing page.">
 <meta name="description" content="Tech Mold: brand, web and mobile design by Ganiyy Nafiu. Great design should feel simple.">
 <meta name="theme-color" content="#1b0f0a">
 <link rel="icon" type="image/png" href="./logo.png">
@@ -27,13 +27,25 @@
 </header>
 
 <div class="page" id="page">
+<!-- Selected work: a real-time 3D book (assets/book.js). The list below it is the same work without 3D -->
 <section class="work" id="work">
-  <div class="col">
-    <div class="intro"><h2>Selected work</h2><div><p>Websites, landing pages and mobile apps, shown in motion.</p><div class="acts"><button class="line" id="motion" type="button">Pause the videos</button><a class="line" href="https://www.behance.net/Tech-mold" target="_blank" rel="noopener">More on Behance</a></div></div></div>
-    <div class="plates" id="colA"></div>
+  <div class="bkview">
+    <canvas aria-hidden="true"></canvas>
+    <div class="intro"><h2>Selected work</h2><div><p>Ten projects in one book. Open it, and each page plays.</p><div class="acts"><button class="key green" data-go="open" type="button"><span>Open the book</span></button><button class="line" data-list type="button">See them as a list</button></div></div></div>
+    <div class="bkcaps" aria-live="polite" inert><div data-cap></div><div data-cap></div></div>
+    <div class="bknav" role="group" aria-label="Turn the pages" inert>
+      <button class="line" data-go="close" type="button">Close</button><button class="line" data-go="contents" type="button">Contents</button><button class="line" data-pause type="button">Pause</button>
+      <button class="key" data-go="prev" type="button" aria-label="Previous page"><span>←</span></button><button class="key" data-go="next" type="button" aria-label="Next page"><span>→</span></button>
+    </div>
   </div>
-  <div class="col" id="colB"></div>
-  <div class="wide" id="wide"></div>
+  <div class="list">
+    <div class="col">
+      <div class="intro"><h2>Selected work</h2><div><p>Websites, landing pages and mobile apps, shown in motion.</p><div class="acts"><button class="line" id="motion" type="button">Pause the videos</button><button class="line" data-list type="button">Back to the book</button><a class="line" href="https://www.behance.net/Tech-mold" target="_blank" rel="noopener">More on Behance</a></div></div></div>
+      <div class="plates" id="colA"></div>
+    </div>
+    <div class="col" id="colB"></div>
+    <div class="wide" id="wide"></div>
+  </div>
 </section>
 
 <!-- Inside a design: a real-time 3D keyboard, pinned while this section scrolls (assets/keyboard.js) -->
