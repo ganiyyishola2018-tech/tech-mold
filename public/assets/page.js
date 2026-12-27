@@ -2,7 +2,6 @@ const $ = (id) => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Work ---------- */
-{
   /* id, name, kind, about, Behance case (if there is one). Each id has video/<id>.mp4, video/small/<id>.mp4 and img/<id>.webp. */
   const work = [
     ['atelier', 'Tech Atelier', 'Website', 'A fashion house site with a lookbook, a look at how pieces are made and fittings booked online.'],
@@ -16,6 +15,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     ['film', 'Tech Film', 'Landing page', 'A launch page for video software, opened by a row of round film previews.'],
     ['identra', 'IDENTRA', 'Mobile app', 'An app to register what you own, prove it is yours, and check a used phone before you pay for it.'],
   ];
+{
   const plate = ([id, name, kind, about, href]) => {
     const inner = `<span class="shot"><img src="./img/${id}.webp" width="1160" height="800" alt="" loading="lazy"><video data-id="${id}" width="1160" height="800" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video></span><span class="cap2"><b>${name}</b><i>${kind}</i></span><small>${about}</small>`;
     return href
@@ -58,6 +58,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     section.scrollIntoView({ behavior: 'instant' });
     [...section.querySelectorAll('button[data-list]')].find((x) => x.offsetParent)?.focus({ preventScroll: true });
   }));
+  $('rings').querySelector('[data-all]').addEventListener('click', () => { list(true); section.scrollIntoView({ behavior: 'instant' }); section.querySelector('.list [data-list]').focus({ preventScroll: true }); });
   const plain = () => { list(true); section.toggleAttribute('data-off', true); };
   if (!webgl) plain();
   else {
@@ -71,16 +72,16 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 }
 
-/* ---------- The keyboard and the lines: two more 3D scenes. Each is fetched about two screens before it is reached, and never while the opening loads ---------- */
+/* ---------- The keyboard, the lines and the rings: three more 3D scenes. Each is fetched about two screens before it is reached, and never while the opening loads ---------- */
 {
   const from = Date.now(), webgl = document.createElement('canvas').getContext('webgl2');
-  for (const [id, file] of [['inside', './keyboard.js'], ['lines', './lines.js']]) {
+  for (const [id, file] of [['inside', './keyboard.js'], ['lines', './lines.js'], ['rings', './rings.js']]) {
     const section = $(id), off = () => section.toggleAttribute('data-off', true);
     if (!webgl) { off(); continue; }
     const near = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       near.disconnect();
-      import(file).then((m) => m.start(section)).catch((e) => { console.warn('3D scene unavailable:', e); off(); });
+      import(file).then((m) => m.start(section, work)).catch((e) => { console.warn('3D scene unavailable:', e); off(); });
     }, { rootMargin: '200% 0px' });
     const wait = () => ($('page').offsetTop > innerHeight * 2 || Date.now() - from > 15000 ? near.observe(section) : setTimeout(wait, 300));
     wait();
@@ -165,7 +166,7 @@ if (!still) {
     const list = el.textContent.trim().split(/\s+/);
     el.innerHTML = list.map((w, i) => `<span class="${cls}" style="--i:${i}"><span>${w}</span></span>`).join(' ');
   };
-  all('h2:not(.kb h2, .ln h2)').forEach((h) => { words(h, 'w'); h.classList.add('mv'); });
+  all('h2:not(.kb h2, .ln h2, .rg h2)').forEach((h) => { words(h, 'w'); h.classList.add('mv'); });
   /* Everything else rises, one after the other within its group. */
   const group = (q, step = 90, from = 0) => all(q).forEach((el, i) => { el.classList.add('mv', 'up'); el.style.setProperty('--d', `${from + i * step}ms`); });
   all('.intro').forEach((box) => box.querySelectorAll('p, .acts').forEach((el, i) => { el.classList.add('mv', 'up'); el.style.setProperty('--d', `${200 + i * 120}ms`); }));
