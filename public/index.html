@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tech Mold</title>
-<meta name="claude:search" content="Landing page for Tech Mold, a brand, web and mobile design studio. It opens on a scroll-driven 3D film: a sphere of keycaps over a red desert breaks apart and spells TECH WE MOLD, then TECHMOLD. Below are ten projects shown as looping videos, a scroll-driven 3D keyboard concept that splits into seven layers, four services shown as large keycaps, a studio note and a short project brief that opens in WhatsApp or email. Studio site, design portfolio, agency landing page.">
+<meta name="claude:search" content="Landing page for Tech Mold, a brand, web and mobile design studio. It opens on a scroll-driven 3D film: a sphere of keycaps over a red desert breaks apart and spells TECH WE MOLD, then TECHMOLD. Below are ten projects shown as looping videos, a scroll-driven 3D section that takes a keyboard apart to show what goes into a design, four services shown as large keycaps, a studio note and a short project brief that opens in WhatsApp or email. Studio site, design portfolio, agency landing page.">
 <meta name="description" content="Tech Mold: brand, web and mobile design by Ganiyy Nafiu. Great design should feel simple.">
 <meta name="theme-color" content="#1b0f0a">
 <link rel="icon" type="image/png" href="./logo.png">
@@ -36,36 +36,35 @@
   <div class="wide" id="wide"></div>
 </section>
 
-<!-- The keyboard: a real-time 3D scene pinned while this section scrolls (assets/keyboard.js) -->
-<section class="kb" id="keyboard" aria-label="A keyboard concept by Tech Mold">
+<!-- Inside a design: a real-time 3D keyboard, pinned while this section scrolls (assets/keyboard.js) -->
+<section class="kb" id="inside" aria-label="What goes into a design">
   <div class="kbview" data-kb="view">
     <canvas data-kb="canvas" aria-hidden="true"></canvas>
     <div class="veil" data-kb="veil"></div>
     <div class="kbhero" data-kb="hero">
-      <h2>A keyboard for <br><em>vibecoders.</em></h2>
-      <p>A Tech Mold concept with a vibe row: four keys to prompt, talk, reject and accept, right where your thumbs already are.</p>
-      <div class="kbcue"><span data-kb="cue">Scroll to look inside <i>↓</i></span><a class="line" href="#services">Skip the keyboard</a></div>
+      <h2>What goes into a design</h2>
+      <p>More than the part you press. Scroll to take one apart.</p>
+      <div class="kbcue"><span data-kb="cue">Scroll to look inside <i>↓</i></span><a class="line" href="#services">Skip to services</a></div>
     </div>
-    <div class="kbcopy right" data-kb="inside"><h2>Seven layers. <br>22 millimeters.</h2></div>
-    <div class="kbcopy" data-kb="vibe"><h2>Four keys for the <br>way <em>you build now.</em></h2></div>
+    <div class="kbcopy right" data-kb="inside"><h2>Seven layers, <br>one piece</h2></div>
+    <div class="kbcopy" data-kb="vibe"><h2>You prompt, we talk, <br>you choose</h2></div>
     <div class="tags" data-kb="labels" aria-hidden="true">
-      <div class="tag l" data-layer="caps"><div><b>Keycaps</b><span>Double-shot PBT, four in ember</span></div></div>
-      <div class="tag l" data-layer="switch"><div><b>Mechanical switches</b><span>Low-profile linear, hot-swap</span></div></div>
-      <div class="tag l" data-layer="plate"><div><b>Plate</b><span>Aluminum, holds every switch</span></div></div>
-      <div class="tag l" data-layer="foam"><div><b>Dampening foam</b><span>For a deeper, quieter sound</span></div></div>
-      <div class="tag l" data-layer="pcb"><div><b>Logic board</b><span>A light under every key</span></div></div>
-      <div class="tag l" data-layer="battery"><div><b>Battery</b><span>2,980 mAh</span></div></div>
-      <div class="tag l" data-layer="base"><div><b>One-piece case</b><span>Machined aluminum</span></div></div>
-      <div class="tag r" data-part="cap"><div><b>Accept key</b><span>Ember PBT with a tick</span></div></div>
-      <div class="tag r" data-part="switch"><div><b>Linear switch</b><span>3.2 mm of travel</span></div></div>
-      <div class="tag r" data-part="spring"><div><b>Spring</b><span>A light 45 g press</span></div></div>
-      <div class="tag r" data-part="pad"><div><b>Key light</b><span>Glows when a change is waiting</span></div></div>
+      <div class="tag l" data-layer="caps"><div><b>Keycaps</b><span>What people touch</span></div></div>
+      <div class="tag l" data-layer="switch"><div><b>Switches</b><span>How it responds</span></div></div>
+      <div class="tag l" data-layer="plate"><div><b>Plate</b><span>The grid that holds it</span></div></div>
+      <div class="tag l" data-layer="foam"><div><b>Foam</b><span>The quiet details</span></div></div>
+      <div class="tag l" data-layer="pcb"><div><b>Logic board</b><span>How it works</span></div></div>
+      <div class="tag l" data-layer="battery"><div><b>Battery</b><span>What keeps it going</span></div></div>
+      <div class="tag l" data-layer="base"><div><b>Case</b><span>The brand around it</span></div></div>
+      <div class="tag r" data-part="cap"><div><b>Cap</b><span>What you press</span></div></div>
+      <div class="tag r" data-part="switch"><div><b>Switch</b><span>How it feels</span></div></div>
+      <div class="tag r" data-part="spring"><div><b>Spring</b><span>How it answers</span></div></div>
+      <div class="tag r" data-part="pad"><div><b>Light</b><span>How it tells you</span></div></div>
     </div>
-    <div class="kbcopy top" data-kb="key"><h2>The most-<br>pressed key <br><em>in vibecoding.</em></h2><p>A lighter switch, and a light that glows whenever a change is waiting for you.</p></div>
+    <div class="kbcopy top" data-kb="key"><h2>Finished when <br>you accept</h2><p>You try working pieces early, and say yes when it is right.</p></div>
     <div class="kbhero" data-kb="final">
-      <h2>Type, only when <br>it matters.</h2>
-      <p>A concept keyboard by Tech Mold, not for sale.</p>
-      <a class="key green" href="#start"><span>Start a project</span></a>
+      <h2>Now press yours</h2>
+      <div><p>Tell me what you're making, or pick a service below.</p><a class="key green" href="#start"><span>Start a project</span></a></div>
     </div>
   </div>
 </section>

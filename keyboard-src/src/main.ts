@@ -1,6 +1,6 @@
 import { startExperience } from "./lib/stage";
 
-// The keyboard section: finds its own markup (index.html, #keyboard) and runs
+// The keyboard section: finds its own markup (index.html, #inside) and runs
 // the scene in it. page.js loads this file shortly before the section is reached.
 export function start(section: HTMLElement) {
   const q = (name: string) => section.querySelector<HTMLElement>(`[data-kb="${name}"]`)!;

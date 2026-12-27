@@ -54,7 +54,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- The keyboard: a second 3D scene. Fetched about two screens before it is reached, and never while the opening loads ---------- */
 {
-  const section = $('keyboard'), from = Date.now();
+  const section = $('inside'), from = Date.now();
   const off = () => section.toggleAttribute('data-off', true);
   if (!document.createElement('canvas').getContext('webgl2')) off();
   else {
