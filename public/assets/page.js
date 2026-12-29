@@ -1,6 +1,13 @@
 const $ = (id) => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* ---------- The hero ---------- */
+{
+  const hero = $('hero'), off = (e) => { hero.toggleAttribute('data-off', true); window.heroReady = true; if (e) console.warn('3D hero unavailable:', e); };
+  if (document.createElement('canvas').getContext('webgl2')) import('./hero.js').then((m) => m.start(hero, { still })).then(() => { window.heroReady = true; }).catch(off);
+  else off();
+}
+
 /* ---------- Work ---------- */
   /* id, name, kind, about, Behance case (if there is one). Each id has video/<id>.mp4, video/small/<id>.mp4 and img/<id>.webp. */
   const work = [
@@ -40,12 +47,11 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   videos.forEach((v) => v.addEventListener('playing', () => v.toggleAttribute('data-on', true), { once: true }));
   const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && on) { e.target.preload = 'auto'; load(e.target); } }), { rootMargin: '400px 0px' });
   const view = new IntersectionObserver((es) => es.forEach((e) => { seen[e.isIntersecting ? 'add' : 'delete'](e.target); sync(e.target); }), { threshold: 0.2 });
-  /* Until the film has taken its eight screens, this section sits near the top of the page. Wait for it,
-     so no video competes with the opening. Without WebGL there is no film, so start at once. */
+  /* Wait for the hero, so no video competes with the opening. Without WebGL there is nothing to wait for. */
   const start = () => videos.forEach((v) => { near.observe(v); view.observe(v); });
   const webgl = !!document.createElement('canvas').getContext('webgl2');
   const from = Date.now();
-  const wait = () => (!webgl || $('page').offsetTop > innerHeight * 2 || Date.now() - from > 15000 ? start() : setTimeout(wait, 300));
+  const wait = () => (!webgl || window.heroReady || Date.now() - from > 15000 ? start() : setTimeout(wait, 300));
   wait();
   document.addEventListener('visibilitychange', () => videos.forEach(sync));
   button.addEventListener('click', () => { on = !on; label(); videos.forEach(sync); });
@@ -67,7 +73,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       close.disconnect();
       import('./book.js').then((m) => m.start(section, work, { still, small })).catch((e) => { console.warn('3D book unavailable:', e); plain(); });
     }, { rootMargin: '100% 0px' });
-    const hold = () => ($('page').offsetTop > innerHeight * 2 || Date.now() - from > 15000 ? close.observe(section) : setTimeout(hold, 300));
+    const hold = () => (window.heroReady || Date.now() - from > 15000 ? close.observe(section) : setTimeout(hold, 300));
     hold();
   }
 }
@@ -83,7 +89,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       near.disconnect();
       import(file).then((m) => m.start(section)).catch((e) => { console.warn('3D scene unavailable:', e); off(); });
     }, { rootMargin: '200% 0px' });
-    const wait = () => ($('page').offsetTop > innerHeight * 2 || Date.now() - from > 15000 ? near.observe(section) : setTimeout(wait, 300));
+    const wait = () => (window.heroReady || Date.now() - from > 15000 ? near.observe(section) : setTimeout(wait, 300));
     wait();
   }
 }
@@ -124,25 +130,13 @@ $('join').addEventListener('submit', (e) => {
   $('join-note').textContent = 'WhatsApp is open. Send the message to finish.';
 });
 
-/* ---------- Film and bar: pause the 3D and give the pointer back once the film has passed ---------- */
+/* ---------- Bar: clear over the hero, solid over the page ---------- */
 {
-  const film = () => $('page').offsetTop - innerHeight;
-  let past = null, gone = null;
-  const look = () => {
-    const y = scrollY, end = film();
-    $('skip').toggleAttribute('data-on', y > innerHeight * 0.35 && y < end - innerHeight * 0.9);
-    const p = y > end + 8;
-    if (p !== past) {
-      past = p;
-      if (matchMedia('(pointer: fine)').matches) document.documentElement.classList.toggle('has-cursor', !p);
-    }
-    const g = y > end + Math.min(innerHeight * 0.85, innerHeight - 90);
-    if (g !== gone) { gone = g; $('bar').toggleAttribute('data-on', g); $('bar').inert = !g; }
-    window.techMoldFilm?.(y < end + innerHeight);
-  };
+  let clear = null;
+  const look = () => { const c = scrollY < $('page').offsetTop - 80; if (c !== clear) { clear = c; $('bar').toggleAttribute('data-clear', c); } };
   addEventListener('scroll', look, { passive: true });
   addEventListener('resize', look);
-  setTimeout(look, 1500);
+  look();
 
   const go = (hash, smooth) => document.querySelector(hash)?.scrollIntoView({ behavior: smooth && !still ? 'smooth' : 'instant' });
   document.addEventListener('click', (e) => {

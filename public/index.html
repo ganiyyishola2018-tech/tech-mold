@@ -4,23 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tech Mold</title>
-<meta name="claude:search" content="Landing page for Tech Mold, a brand, web and mobile design studio. It opens on a scroll-driven 3D film: a sphere of keycaps over a red desert breaks apart and spells TECH WE MOLD, then TECHMOLD. Below is a real-time 3D book on a lamp-lit desk whose pages play ten projects, with a list view, a scroll-driven 3D section that takes a keyboard apart to show what goes into a design, four services shown as large keycaps, a flight through glowing lines that end as an atom beside an early-access sign-up, a rendered film of a seated designer inside four turning rings of thirty-six project screens, a studio note, a rendered film of a street pole at night whose signs are seven of the projects, and a short project brief that opens in WhatsApp or email. Studio site, design portfolio, agency landing page.">
+<meta name="claude:search" content="Landing page for Tech Mold, a brand, web and mobile design studio. It opens on a real-time 3D head that dents and glows where it is touched by three robotic arms or by the visitor. Scrolling goes through its forehead into a tunnel of light, a golden field of fibres, a green place hung upside down with glass shards that gather into the number 10, and a red place with a carousel of ten projects, then back out to the head. Below is a real-time 3D book on a lamp-lit desk whose pages play ten projects, with a list view, a scroll-driven 3D section that takes a keyboard apart to show what goes into a design, four services shown as large keycaps, a flight through glowing lines that end as an atom beside an early-access sign-up, a rendered film of a seated designer inside four turning rings of thirty-six project screens, a studio note, a rendered film of a street pole at night whose signs are seven of the projects, and a short project brief that opens in WhatsApp or email. Studio site, design portfolio, agency landing page.">
 <meta name="description" content="Tech Mold: brand, web and mobile design by Ganiyy Nafiu. Great design should feel simple.">
 <meta name="theme-color" content="#1b0f0a">
 <link rel="icon" type="image/png" href="./logo.png">
 <link rel="preload" href="./assets/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./assets/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="./assets/film.css">
+<link rel="stylesheet" href="./assets/base.css">
 <link rel="stylesheet" href="./assets/page.css">
-<script type="module" src="./assets/film.js"></script>
 </head>
 <body>
 <a class="skip" id="skip" href="#work">Skip to work ↓</a>
 
-<!-- The hero: the keycap film mounts here -->
-<div id="root"></div>
+<!-- The hero: a head you can touch, and a way through it (assets/hero.js), pinned while it scrolls -->
+<section class="hero" id="hero" aria-label="Tech Mold">
+  <div class="hview">
+    <picture class="hstill"><source media="(max-aspect-ratio: 17/20)" srcset="./hero/still-tall.webp"><img src="./hero/still.webp" alt="" fetchpriority="high"></picture>
+    <canvas aria-hidden="true"></canvas>
+    <h1>Tech Mold</h1>
+    <div class="hcap hleft" data-from="-1" data-to=".045" data-on><p>Brand, web and mobile design</p></div>
+    <div class="hcap hright" data-from="-1" data-to=".045" data-on><p data-h="hint">Touch it</p></div>
+    <div class="hcap hmid" data-from="-1" data-to=".045" data-on><p>Scroll to go in <i>↓</i></p></div>
+    <div class="hcap htext" data-from=".37" data-to=".47"><h2>Every idea starts loose</h2></div>
+    <div class="hcap hnum" data-from=".545" data-to=".64"><button class="key" data-h="hold" type="button"><span>Press and hold</span></button><p class="hten" aria-live="polite">Ten projects and counting</p></div>
+    <div class="hcap htext" data-from=".71" data-to=".815"><h2>Then it takes shape</h2><a class="key green" href="#work"><span>See the work</span></a></div>
+    <div class="hcap hend" data-from=".975" data-to="9"><p>Great design should feel simple</p><div class="acts"><a class="key green" href="#start"><span>Start a project</span></a><button class="line" data-again type="button">Go in again</button></div></div>
+    <a class="hcap hskip" data-from=".045" data-to=".97" href="#work">Skip to work</a>
+  </div>
+</section>
 
-<header class="bar" id="bar" inert>
+<header class="bar" id="bar" data-on data-clear>
   <a class="brand" href="#work" aria-label="Tech Mold"><img src="./logo.png" alt="" width="336" height="268">TECH MOLD</a>
   <nav aria-label="Main"><a href="#work">Work</a><a href="#services">Services</a><a href="#studio">Studio</a></nav>
   <a class="key green" href="#start"><span>Start a project</span></a>
