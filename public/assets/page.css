@@ -264,7 +264,7 @@ footer{padding-bottom:92px}
 /* The hero */
 .bar{transition:transform .5s cubic-bezier(.2,.8,.2,1),background-color .4s}.bar[data-clear]{background-color:#1b0f0a00}
 .hero{position:relative;height:1000vh;background:var(--umber);color:#fff6ea;font:400 18px/1.4 var(--font-text);letter-spacing:-.02em}
-.hview{position:sticky;top:0;height:100vh;height:100svh;min-height:420px;overflow:hidden}
+.hview{position:sticky;top:0;height:100vh;height:100svh;min-height:300px;overflow:hidden}
 .hview canvas,.hstill,.hstill img{position:absolute;inset:0;display:block;width:100%;height:100%}
 .hstill img{object-fit:cover}
 .hview canvas{opacity:0;transition:opacity .8s;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

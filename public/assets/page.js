@@ -1,6 +1,15 @@
 const $ = (id) => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* 3D scenes further down are prepared one at a time and between scrolls, so they never stop a scroll halfway.
+   A section that is almost in view does not wait. */
+let moved = 0, line = Promise.resolve();
+addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
+const calm = (section, load) => {
+  const pause = () => new Promise((go) => { const look = () => (performance.now() - moved > 350 || section.getBoundingClientRect().top < innerHeight * 1.12 ? go() : setTimeout(look, 90)); look(); });
+  line = line.then(pause).then(load);
+};
+
 /* ---------- The hero ---------- */
 {
   const hero = $('hero'), off = (e) => { hero.toggleAttribute('data-off', true); window.heroReady = true; if (e) console.warn('3D hero unavailable:', e); };
@@ -71,7 +80,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const close = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       close.disconnect();
-      import('./book.js').then((m) => m.start(section, work, { still, small })).catch((e) => { console.warn('3D book unavailable:', e); plain(); });
+      calm(section, () => import('./book.js').then((m) => m.start(section, work, { still, small })).catch((e) => { console.warn('3D book unavailable:', e); plain(); }));
     }, { rootMargin: '100% 0px' });
     const hold = () => (window.heroReady || Date.now() - from > 15000 ? close.observe(section) : setTimeout(hold, 300));
     hold();
@@ -87,7 +96,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const near = new IntersectionObserver((es) => {
       if (!es.some((e) => e.isIntersecting)) return;
       near.disconnect();
-      import(file).then((m) => m.start(section)).catch((e) => { console.warn('3D scene unavailable:', e); off(); });
+      calm(section, () => import(file).then((m) => m.start(section)).catch((e) => { console.warn('3D scene unavailable:', e); off(); }));
     }, { rootMargin: '200% 0px' });
     const wait = () => (window.heroReady || Date.now() - from > 15000 ? near.observe(section) : setTimeout(wait, 300));
     wait();
